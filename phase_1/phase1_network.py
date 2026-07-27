@@ -4,6 +4,8 @@ from prompt_toolkit.shortcuts import radiolist_dialog, message_dialog
 from utils import require_root
 import os
 import subprocess
+from interface_selector import select_interface
+from tui_dialogs import text_input
 from prompt_toolkit.shortcuts import radiolist_dialog, message_dialog
 from validation import (
     valid_interface,
@@ -113,12 +115,20 @@ def dns_temp_add():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    dns = input("DNS server IP: ").strip()
+    dns = text_input(
+        title="DNS Configuration",
+        text="Enter DNS Server IP:",
+    )
+
+    if not dns:
+        return
+    dns = dns.strip()
+
     if not valid_ipv4(dns):
         message_dialog(title="Error", text="Invalid DNS IP address.").run()
         return
@@ -140,12 +150,21 @@ def dns_perm_add():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    dns = input("DNS server IP: ").strip()
+    dns = text_input(
+        title="DNS Configuration",
+        text="Enter DNS Server IP:",
+    )
+
+    if not dns:
+        return
+
+    dns = dns.strip()
+
     if not valid_ipv4(dns):
         message_dialog(title="Error", text="Invalid DNS IP address.").run()
         return
@@ -195,7 +214,7 @@ def ip_dhcp():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
@@ -232,12 +251,22 @@ def ip_static_temp_add():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    ip_addr = input("IP address (e.g. 192.168.1.10/24): ").strip()
+    ip_addr = text_input(
+        title="IP Address",
+        text="Enter IP Address (e.g. 192.168.1.10/24):",
+    )
+
+    if not ip_addr:
+        return
+
+    ip_addr = ip_addr.strip()
+
+
     if not valid_ipv4_cidr(ip_addr):
         message_dialog(title="Error", text="Invalid IP format. Use CIDR.").run()
         return
@@ -259,17 +288,36 @@ def ip_static_perm_add():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    ip_addr = input("IP address (e.g. 192.168.1.10/24): ").strip()
+    ip_addr = text_input(
+        title="IP Address",
+        text="Enter IP Address (e.g. 192.168.1.10/24):",
+    )
+
+    if not ip_addr:
+        return
+
+    ip_addr = ip_addr.strip()
+
     if not valid_ipv4_cidr(ip_addr):
         message_dialog(title="Error", text="Invalid IP format. Use CIDR.").run()
         return
 
-    gateway = input("Gateway (optional): ").strip()
+    gateway = text_input(
+        title="Gateway",
+        text="Enter Gateway (optional):",
+    )
+
+    if gateway:
+        gateway = gateway.strip()
+    else:
+        gateway = ""
+
+
     if gateway and not valid_ipv4(gateway):
         message_dialog(title="Error", text="Invalid gateway IP address.").run()
         return
@@ -335,17 +383,35 @@ def route_temp_add():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    dst = input("Destination network (e.g. 10.0.0.0/24): ").strip()
+    dst = text_input(
+        title="Static Route",
+        text="Destination Network (e.g. 10.0.0.0/24):",
+    )
+
+    if not dst:
+        return
+
+    dst = dst.strip()
+
     if not valid_network(dst):
         message_dialog(title="Error", text="Invalid destination network.").run()
         return
 
-    gw = input("Gateway IP: ").strip()
+    gw = text_input(
+        title="Static Route",
+        text="Gateway IP:",
+    )
+
+    if not gw:
+        return
+
+    gw = gw.strip()
+
     if not valid_ipv4(gw):
         message_dialog(title="Error", text="Invalid gateway IP.").run()
         return
@@ -367,17 +433,36 @@ def route_perm_add():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    dst = input("Destination network (e.g. 10.0.0.0/24): ").strip()
+    dst = text_input(
+        title="Static Route",
+        text="Destination Network (e.g. 10.0.0.0/24):",
+    )
+
+    if not dst:
+        return
+
+    dst = dst.strip()
+
+
     if not valid_network(dst):
         message_dialog(title="Error", text="Invalid destination network.").run()
         return
 
-    gw = input("Gateway IP: ").strip()
+    gw = text_input(
+        title="Static Route",
+        text="Gateway IP:",
+    )
+
+    if not gw:
+        return
+
+    gw = gw.strip()
+
     if not valid_ipv4(gw):
         message_dialog(title="Error", text="Invalid gateway IP.").run()
         return
@@ -405,7 +490,17 @@ def route_temp_del():
     if not require_root():
         return
 
-    dst = input("Destination network (e.g. 10.0.0.0/24): ").strip()
+
+    dst = text_input(
+        title="Static Route",
+        text="Destination Network (e.g. 10.0.0.0/24):",
+    )
+
+    if not dst:
+        return
+
+    dst = dst.strip()
+
     if not valid_network(dst):
         message_dialog(title="Error", text="Invalid destination network.").run()
         return
@@ -427,17 +522,35 @@ def route_perm_del():
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
 
-    dst = input("Destination network (e.g. 10.0.0.0/24): ").strip()
+    dst = text_input(
+        title="Static Route",
+        text="Destination Network (e.g. 10.0.0.0/24):",
+    )
+
+    if not dst:
+        return
+
+    dst = dst.strip()
+
     if not valid_network(dst):
         message_dialog(title="Error", text="Invalid destination network.").run()
         return
 
-    gw = input("Gateway IP: ").strip()
+    gw = text_input(
+        title="Static Route",
+        text="Gateway IP:",
+    )
+
+    if not gw:
+        return
+
+    gw = gw.strip()
+
     if not valid_ipv4(gw):
         message_dialog(title="Error", text="Invalid gateway IP.").run()
         return
@@ -468,7 +581,16 @@ def hostname_menu():
     if not require_root():
         return
 
-    new_hostname = input("New hostname: ").strip()
+    new_hostname = text_input(
+        title="Hostname",
+        text="Enter New Hostname:",
+    )
+
+    if not new_hostname:
+        return
+
+    new_hostname = new_hostname.strip()
+
     if not valid_hostname(new_hostname):
         message_dialog(title="Error", text="Invalid hostname format.").run()
         return

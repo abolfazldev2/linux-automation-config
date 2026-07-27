@@ -8,6 +8,7 @@ from phase_1.phase1_network import network_menu
 from phase_2.phase2_nftables import nftables_menu
 from phase_3.phase3_ovs import ovs_menu
 from phase_4.phase4_monitoring import monitoring_menu
+from phase_5.phase5_package import package_menu
 
 def parse_args():
     """Parse runtime flags."""
@@ -30,6 +31,7 @@ def main_menu():
             ("nft", "nftables"),
             ("ovs", "Manage OVS"),
             ("monitor", "Monitoring"),
+            ("package", "Package Management"),
             ("exit", "Exit"),
         ],
     ).run()
@@ -66,6 +68,11 @@ def main():
             setup_logging(args.log, phase="phase4")
             logging.info("User entered Phase 4")   
             monitoring_menu()
+
+        elif choice == "package":
+            setup_logging(args.log, phase="phase5")
+            logging.info("User entered Phase 5")
+            package_menu()    
         
         elif choice == "exit" or choice is None:
             logging.info("Application exited")

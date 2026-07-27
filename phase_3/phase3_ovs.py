@@ -5,6 +5,8 @@ from prompt_toolkit.shortcuts import radiolist_dialog, message_dialog
 from utils import require_root
 from validation import valid_interface, valid_ipv4_cidr
 from tui_widgets import show_scrollable_text
+from interface_selector import select_interface
+from tui_dialogs import text_input
 
 
 def _run(cmd):
@@ -104,9 +106,15 @@ def ovs_bridge_create():
     if not require_root() or not _ovs_ready():
         return
 
-    br = input("Bridge name: ").strip()
+    br = text_input(
+        title="Bridge",
+        text="Enter Bridge Name:",
+    )
+
     if not br:
         return
+
+    br = br.strip()
 
     r = _run(["ovs-vsctl", "add-br", br])
     if r.returncode != 0:
@@ -120,9 +128,15 @@ def ovs_bridge_delete():
     if not require_root() or not _ovs_ready():
         return
 
-    br = input("Bridge name to delete: ").strip()
+    br = text_input(
+        title="Bridge",
+        text="Enter Bridge Name to Delete:",
+    )
+
     if not br:
         return
+
+    br = br.strip()
 
     if not _bridge_exists(br):
         message_dialog(title="Error", text="Bridge does not exist.").run()
@@ -165,12 +179,21 @@ def ovs_port_add():
     if not require_root() or not _ovs_ready():
         return
 
-    br = input("Bridge name: ").strip()
+    br = text_input(
+        title="Bridge",
+        text="Enter Bridge Name:",
+    )
+
+    if not br:
+        return
+
+    br = br.strip()
+
     if not _bridge_exists(br):
         message_dialog(title="Error", text="Bridge does not exist.").run()
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Invalid interface.").run()
         return
@@ -187,7 +210,16 @@ def ovs_port_del():
     if not require_root() or not _ovs_ready():
         return
 
-    port = input("Port name to remove: ").strip()
+    port = text_input(
+        title="OVS Port",
+        text="Enter Port Name to Remove:",
+    )
+
+    if not port:
+        return
+
+    port = port.strip()
+
     if not _port_exists(port):
         message_dialog(title="Error", text="Port does not exist.").run()
         return
@@ -204,7 +236,7 @@ def ovs_port_state(up: bool):
     if not require_root():
         return
 
-    iface = input("Interface name: ").strip()
+    iface = select_interface()
     if not _iface_exists(iface):
         message_dialog(title="Error", text="Interface does not exist.").run()
         return
@@ -240,12 +272,30 @@ def ovs_set_access_vlan():
     if not require_root() or not _ovs_ready():
         return
 
-    port = input("OVS port name: ").strip()
+    port = text_input(
+        title="OVS Port",
+        text="Enter Ovs Port Name:",
+    )
+
+    if not port:
+        return
+
+    port = port.strip()
+
     if not _port_exists(port):
         message_dialog(title="Error", text="Port does not exist.").run()
         return
 
-    vlan = input("VLAN ID (1-4094): ").strip()
+    vlan = text_input(
+        title="VLAN",
+        text="Enter VLAN ID (1-4094):",
+    )
+
+    if not vlan:
+        return
+
+    vlan = vlan.strip()
+
     if not vlan.isdigit() or not (1 <= int(vlan) <= 4094):
         message_dialog(title="Error", text="Invalid VLAN ID.").run()
         return
@@ -262,12 +312,30 @@ def ovs_set_trunk_vlan():
     if not require_root() or not _ovs_ready():
         return
 
-    port = input("OVS port name: ").strip()
+    port = text_input(
+        title="OVS Port",
+        text="Enter Port Name:",
+    )
+
+    if not port:
+        return
+
+    port = port.strip()
+
     if not _port_exists(port):
         message_dialog(title="Error", text="Port does not exist.").run()
         return
 
-    vlans = input("Allowed VLANs (comma-separated): ").strip()
+    vlan = text_input(
+        title="Allowed VLANs",
+        text="Allowed VLANs (comma-separated):",
+    )
+
+    if not vlan:
+        return
+
+    vlan = vlan.strip()
+
     try:
         vlan_list = [int(v.strip()) for v in vlans.split(",")]
         if not all(1 <= v <= 4094 for v in vlan_list):
@@ -319,17 +387,43 @@ def ovs_vlan_iface_create():
     if not require_root() or not _ovs_ready():
         return
 
-    br = input("Bridge name: ").strip()
+    br = text_input(
+        title="Bridge",
+        text="Enter Bridge Name:",
+    )
+
+    if not br:
+        return
+
+    br = br.strip()
+
     if not _bridge_exists(br):
         message_dialog(title="Error", text="Bridge does not exist.").run()
         return
 
-    vlan = input("VLAN ID (1-4094): ").strip()
+    vlan = text_input(
+        title="VLAN",
+        text="Enter VLAN ID (1-4094):",
+    )
+
+    if not vlan:
+        return
+
+    vlan = vlan.strip()
+
     if not vlan.isdigit() or not (1 <= int(vlan) <= 4094):
         message_dialog(title="Error", text="Invalid VLAN ID.").run()
         return
 
-    iface = input("VLAN interface name: ").strip()
+    iface = text_input(
+        title="VLAN Interface",
+        text="Enter VLAN Interface Name:",
+    )
+
+    if not iface:
+        return
+
+    iface = iface.strip()
     if _iface_exists(iface):
         message_dialog(title="Error", text="Interface already exists.").run()
         return
@@ -352,12 +446,30 @@ def ovs_vlan_iface_set_ip():
     if not require_root():
         return
 
-    iface = input("VLAN interface name: ").strip()
+    iface = text_input(
+        title="VLAN Interface",
+        text="Enter VLAN Interface Name:",
+    )
+
+    if not iface:
+        return
+
+    iface = iface.strip()
+
     if not _iface_exists(iface):
         message_dialog(title="Error", text="VLAN interface does not exist.").run()
         return
 
-    ip_cidr = input("IP/CIDR (e.g. 192.168.15.1/24): ").strip()
+    ip_cidr = text_input(
+        title="IP Address",
+        text="Enter IP/CIDR (e.g. 192.168.15.1/24):",
+    )
+
+    if not ip_cidr:
+        return
+
+    ip_cidr = ip_cidr.strip()
+
     if not valid_ipv4_cidr(ip_cidr):
         message_dialog(title="Error", text="Invalid IP/CIDR format.").run()
         return
@@ -375,12 +487,30 @@ def ovs_vlan_iface_del_ip():
     if not require_root():
         return
 
-    iface = input("VLAN interface name: ").strip()
+    iface = text_input(
+        title="VLAN Interface",
+        text="Enter VLAN Interface Name:",
+    )
+
+    if not iface:
+        return
+
+    iface = iface.strip()
+
     if not _iface_exists(iface):
         message_dialog(title="Error", text="VLAN interface does not exist.").run()
         return
 
-    ip_cidr = input("IP/CIDR to remove: ").strip()
+    ip_cidr = text_input(
+        title="Remove IP ",
+        text="Enter IP/CIDR to Remove:",
+    )
+
+    if not ip_cidr:
+        return
+
+    ip_cidr = ip_cidr.strip()
+
     r = _run(["ip", "addr", "del", ip_cidr, "dev", iface])
     if r.returncode != 0:
         message_dialog(title="Error", text=r.stderr).run()
@@ -393,7 +523,17 @@ def ovs_vlan_iface_delete():
     if not require_root() or not _ovs_ready():
         return
 
-    iface = input("VLAN interface name to delete: ").strip()
+
+    iface = text_input(
+        title="Delete VLAN Interface",
+        text="Enter VLAN Interface Name:",
+    )
+
+    if not iface:
+        return
+
+    iface = iface.strip()
+
     if not _port_exists(iface):
         message_dialog(title="Error", text="VLAN interface does not exist.").run()
         return

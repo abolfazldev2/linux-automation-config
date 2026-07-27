@@ -5,6 +5,8 @@ from utils import require_root , save_nft_rules
 from validation import valid_interface, valid_port, valid_ipv4
 from tui_widgets import show_scrollable_text
 from nft_delete import delete_rule
+from interface_selector import select_interface
+from tui_dialogs import text_input
 
 
 # ================= BASE =================
@@ -259,12 +261,21 @@ def fw_port_apply(permanent: bool):
     if not direction or not proto or not action:
         return
 
-    iface = input("Interface name: ").strip()
+    iface =  select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Invalid interface name.").run()
         return
 
-    port = input("Port (1-65535): ").strip()
+    port = text_input(
+        title="Port",
+        text="Enter Port (1-65535):",
+    )
+
+    if not port:
+        return
+
+    port = port.strip()
+
     if not valid_port(port):
         message_dialog(title="Error", text="Invalid port.").run()
         return
@@ -339,7 +350,7 @@ def fw_icmp_apply(permanent: bool):
     if not direction or not action:
         return
 
-    iface = input("Interface name: ").strip()
+    iface =  select_interface()
     if not valid_interface(iface):
         message_dialog(title="Error", text="Invalid interface name.").run()
         return
@@ -411,7 +422,11 @@ def nat_masquerade_apply():
     ensure_base_ruleset()
     ensure_nat_chain()
 
-    iface = input("Outgoing interface name: ").strip()
+    iface = select_interface()
+
+    if not iface:
+        return
+
     if not valid_interface(iface):
         message_dialog(title="Error", text="Invalid interface name.").run()
         return
@@ -469,22 +484,56 @@ def nat_dnat_apply(permanent: bool):
     if not proto:
         return
 
-    iface = input("Incoming interface (WAN): ").strip()
+    iface = select_interface()
+
+    if not iface:
+        return
+
     if not valid_interface(iface):
         message_dialog(title="Error", text="Invalid interface name.").run()
         return
 
-    ext_port = input("External port: ").strip()
+
+    ext_port = text_input(
+        title="Port Forwarding",
+        text="Enter External Port:",
+    )
+
+    if not ext_port:
+        return
+
+    ext_port = ext_port.strip()
+
     if not valid_port(ext_port):
         message_dialog(title="Error", text="Invalid external port.").run()
         return
 
-    dst_ip = input("Internal destination IP: ").strip()
+
+    dst_ip = text_input(
+        title="Port Forwarding",
+        text="Enter Internal Destination IP:",
+    )
+
+    if not dst_ip:
+        return
+
+    dst_ip = dst_ip.strip()
+
     if not valid_ipv4(dst_ip):
         message_dialog(title="Error", text="Invalid internal IP address.").run()
         return
 
-    dst_port = input("Internal destination port: ").strip()
+
+    dst_port = text_input(
+        title="Port Forwarding",
+        text="Enter Internal Destination Port:",
+    )
+
+    if not dst_port:
+        return
+
+    dst_port = dst_port.strip()
+
     if not valid_port(dst_port):
         message_dialog(title="Error", text="Invalid internal port.").run()
         return
